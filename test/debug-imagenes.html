@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Artículos e Imágenes</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .article { border: 1px solid #ccc; margin: 10px 0; padding: 15px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 5px 0; }
+        img { max-width: 200px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug - Artículos e Imágenes</h1>
+    <div id="result"></div>
+
+    <script>
+        async function loadAndDebug() {
+            try {
+                const response = await fetch('http://localhost:3901/api/listar');
+                const data = await response.json();
+                
+                console.log('Datos completos de la API:', data);
+                
+                if (data.consulta) {
+                    const container = document.getElementById('result');
+                    
+                    container.innerHTML = data.consulta.map((post, index) => {
+                        const hasRealImage = post.imgUrl && post.imgUrl !== 'default.png' && post.imgUrl !== 'default.svg';
+                        const imageUrl = `http://localhost:3901/imagenes/articulos/${post.imgUrl}`;
+                        
+                        return `
+                            <div class="article">
+                                <h3>${index + 1}. ${post.titulo}</h3>
+                                <div class="debug">
+                                    <strong>🔧 DEBUG INFO:</strong><br>
+                                    - ID: ${post._id}<br>
+                                    - imgUrl: "${post.imgUrl}"<br>
+                                    - hasRealImage: ${hasRealImage}<br>
+                                    - imageUrl: ${imageUrl}
+                                </div>
+                                <p><strong>Contenido:</strong> ${post.contenido}</p>
+                                
+                                ${hasRealImage ? 
+                                    `<div>
+                                        <strong>✅ IMAGEN ENCONTRADA:</strong><br>
+                                        <img src="${imageUrl}" alt="Imagen" onload="console.log('✅ Imagen cargada:', '${post.imgUrl}')" onerror="console.error('❌ Error cargando:', '${post.imgUrl}')">
+                                        <br><small>URL: ${imageUrl}</small>
+                                    </div>` 
+                                    : `<div><strong>❌ NO HAY IMAGEN REAL</strong> (usando: ${post.imgUrl})</div>`
+                                }
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `<div style="color: red;">Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Cargar al inicio
+        loadAndDebug();
+    </script>
+</body>
+</html>

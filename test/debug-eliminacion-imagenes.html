@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Eliminación de Imágenes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .debug-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            color: #2c3e50;
+        }
+        
+        .debug-title {
+            text-align: center;
+            color: #e74c3c;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            background: #fff5f5;
+        }
+        
+        .section h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-success { background: linear-gradient(45deg, #27ae60, #2ecc71); }
+        .btn-warning { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .image-item {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .image-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .image-item .filename {
+            font-size: 12px;
+            word-break: break-all;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .delete-btn {
+            width: 100%;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1 class="debug-title">
+            <i class="fas fa-bug"></i>
+            Debug - Eliminación de Imágenes
+        </h1>
+        
+        <div class="section">
+            <h3><i class="fas fa-info-circle"></i> Información del Problema</h3>
+            <div style="line-height: 1.6;">
+                <strong>Error detectado:</strong><br>
+                • <span style="color: #e74c3c;">404 (Not Found)</span> al intentar eliminar imágenes<br>
+                • <span style="color: #e74c3c;">SyntaxError</span> al parsear respuesta JSON<br>
+                • Problema con caracteres especiales en nombres de archivo<br><br>
+                
+                <strong>Soluciones implementadas:</strong><br>
+                ✅ Codificación URI de nombres de archivo (encodeURIComponent)<br>
+                ✅ Decodificación en backend (decodeURIComponent)<br>
+                ✅ Validación de Content-Type antes de parsear JSON<br>
+                ✅ Logs detallados para debugging<br>
+                ✅ Manejo mejorado de errores
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3><i class="fas fa-server"></i> Pruebas de Conexión</h3>
+            <button class="btn" onclick="testConnection()">
+                <i class="fas fa-wifi"></i> Probar Conexión API
+            </button>
+            <button class="btn btn-success" onclick="loadPostsWithImages()">
+                <i class="fas fa-images"></i> Cargar Posts con Imágenes
+            </button>
+            <div id="connectionResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h3><i class="fas fa-trash-alt"></i> Pruebas de Eliminación</h3>
+            <div id="imagesContainer" class="image-grid"></div>
+            <div id="deleteResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="section">
+            <h3><i class="fas fa-external-link-alt"></i> Acciones</h3>
+            <button class="btn btn-success" onclick="openMainBlog()">
+                <i class="fas fa-blog"></i> Abrir Blog Principal
+            </button>
+            <button class="btn btn-warning" onclick="clearLogs()">
+                <i class="fas fa-eraser"></i> Limpiar Logs
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3901/api';
+        let allPostsWithImages = [];
+        
+        async function testConnection() {
+            const result = document.getElementById('connectionResult');
+            result.style.display = 'block';
+            result.className = 'result info';
+            result.textContent = '🔄 Probando conexión...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/listar`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const postsWithImages = data.consulta?.filter(p => 
+                        (p.imagenes && p.imagenes.length > 0) || 
+                        (p.imgUrl && p.imgUrl !== 'default.png')
+                    ) || [];
+                    
+                    result.className = 'result success';
+                    result.textContent = `✅ Conexión exitosa!
+📊 Total posts: ${data.consulta?.length || 0}
+🖼️ Posts con imágenes: ${postsWithImages.length}
+🔗 Endpoint eliminar: ${API_BASE}/eliminar-imagen/:id/:imagenNombre`;
+                } else {
+                    throw new Error('Error en la respuesta');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = `❌ Error de conexión: ${error.message}`;
+            }
+        }
+        
+        async function loadPostsWithImages() {
+            const result = document.getElementById('connectionResult');
+            const container = document.getElementById('imagesContainer');
+            
+            result.style.display = 'block';
+            result.className = 'result info';
+            result.textContent = '🔍 Cargando posts con imágenes...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/listar`);
+                const data = await response.json();
+                
+                if (response.ok && data.consulta) {
+                    allPostsWithImages = data.consulta.filter(p => 
+                        (p.imagenes && p.imagenes.length > 0) || 
+                        (p.imgUrl && p.imgUrl !== 'default.png')
+                    );
+                    
+                    result.className = 'result success';
+                    result.textContent = `✅ Posts cargados: ${allPostsWithImages.length}`;
+                    
+                    // Mostrar imágenes
+                    container.innerHTML = '';
+                    allPostsWithImages.forEach(post => {
+                        if (post.imagenes && post.imagenes.length > 0) {
+                            post.imagenes.forEach(imagen => {
+                                const imageItem = document.createElement('div');
+                                imageItem.className = 'image-item';
+                                imageItem.innerHTML = `
+                                    <img src="http://localhost:3901/imagenes/articulos/${imagen.nombre}" 
+                                         alt="Imagen" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZW4gbm8gZW5jb250cmFkYTwvdGV4dD48L3N2Zz4='">
+                                    <div class="filename">📁 ${imagen.nombre}</div>
+                                    <div style="font-size: 12px; color: #666; margin-bottom: 8px;">
+                                        📄 Post: "${post.titulo.substring(0, 30)}..."<br>
+                                        🆔 ID: ${post._id}
+                                    </div>
+                                    <button class="delete-btn" onclick="testDeleteImage('${post._id}', '${imagen.nombre}')">
+                                        <i class="fas fa-trash"></i> Probar Eliminación
+                                    </button>
+                                `;
+                                container.appendChild(imageItem);
+                            });
+                        } else if (post.imgUrl && post.imgUrl !== 'default.png') {
+                            const imageItem = document.createElement('div');
+                            imageItem.className = 'image-item';
+                            imageItem.innerHTML = `
+                                <img src="http://localhost:3901/imagenes/articulos/${post.imgUrl}" 
+                                     alt="Imagen" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZW4gbm8gZW5jb250cmFkYTwvdGV4dD48L3N2Zz4='">
+                                <div class="filename">📁 ${post.imgUrl}</div>
+                                <div style="font-size: 12px; color: #666; margin-bottom: 8px;">
+                                    📄 Post: "${post.titulo.substring(0, 30)}..."<br>
+                                    🆔 ID: ${post._id} (Imagen única)
+                                </div>
+                                <button class="delete-btn" onclick="testDeleteImage('${post._id}', '${post.imgUrl}')">
+                                    <i class="fas fa-trash"></i> Probar Eliminación
+                                </button>
+                            `;
+                            container.appendChild(imageItem);
+                        }
+                    });
+                } else {
+                    throw new Error('No se pudieron cargar los posts');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.textContent = `❌ Error: ${error.message}`;
+            }
+        }
+        
+        async function testDeleteImage(postId, imagenNombre) {
+            const result = document.getElementById('deleteResult');
+            result.style.display = 'block';
+            result.className = 'result info';
+            result.textContent = `🧪 Probando eliminación...
+📄 Post ID: ${postId}
+🖼️ Imagen: ${imagenNombre}
+🔗 URL: ${API_BASE}/eliminar-imagen/${postId}/${encodeURIComponent(imagenNombre)}`;
+            
+            try {
+                console.log('=== INICIO PRUEBA ELIMINACIÓN ===');
+                console.log('Post ID:', postId);
+                console.log('Imagen nombre:', imagenNombre);
+                console.log('Imagen nombre codificada:', encodeURIComponent(imagenNombre));
+                
+                const encodedImagenNombre = encodeURIComponent(imagenNombre);
+                const url = `${API_BASE}/eliminar-imagen/${postId}/${encodedImagenNombre}`;
+                
+                console.log('URL completa:', url);
+                
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                const contentType = response.headers.get('content-type');
+                console.log('Content-Type:', contentType);
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.log('Response text:', text);
+                    throw new Error(`Respuesta no es JSON. Status: ${response.status}, Content-Type: ${contentType}, Body: ${text.substring(0, 200)}...`);
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (response.ok && data.status === 'success') {
+                    result.className = 'result success';
+                    result.textContent = `✅ ¡Eliminación exitosa!
+📄 Post ID: ${postId}
+🖼️ Imagen eliminada: ${imagenNombre}
+💬 Mensaje: ${data.mensaje}
+🔄 Recargando lista...`;
+                    
+                    // Recargar la lista
+                    setTimeout(() => {
+                        loadPostsWithImages();
+                    }, 2000);
+                } else {
+                    result.className = 'result error';
+                    result.textContent = `❌ Error del servidor:
+📄 Post ID: ${postId}
+🖼️ Imagen: ${imagenNombre}
+💬 Mensaje: ${data.mensaje || 'Error desconocido'}
+📊 Status: ${response.status}`;
+                }
+                
+                console.log('=== FIN PRUEBA ELIMINACIÓN ===');
+                
+            } catch (error) {
+                console.error('Error en prueba de eliminación:', error);
+                result.className = 'result error';
+                result.textContent = `❌ Error en la prueba:
+📄 Post ID: ${postId}
+🖼️ Imagen: ${imagenNombre}
+💬 Error: ${error.message}
+🔍 Ver consola para más detalles`;
+            }
+        }
+        
+        function openMainBlog() {
+            window.open('frontend/index.html', '_blank');
+        }
+        
+        function clearLogs() {
+            document.getElementById('connectionResult').style.display = 'none';
+            document.getElementById('deleteResult').style.display = 'none';
+            document.getElementById('imagesContainer').innerHTML = '';
+            console.clear();
+        }
+        
+        // Auto-cargar al iniciar
+        window.onload = function() {
+            testConnection();
+            setTimeout(() => {
+                loadPostsWithImages();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

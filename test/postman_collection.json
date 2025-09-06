@@ -1,0 +1,637 @@
+{
+  "info": {
+    "name": "🚀 Blog API - Colección Completa",
+    "description": "Pruebas completas para la API del Blog Social - Incluye todas las operaciones CRUD y validaciones",
+    "version": "2.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3900",
+      "description": "URL base del servidor"
+    },
+    {
+      "key": "api_url", 
+      "value": "{{base_url}}/api",
+      "description": "URL base del API"
+    },
+    {
+      "key": "article_id",
+      "value": "",
+      "description": "ID del último artículo creado (se llena automáticamente)"
+    }
+  ],
+  "item": [
+    {
+      "name": "📊 0. Información del Servidor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Servidor funcionando', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('mensaje');",
+              "    pm.expect(jsonData).to.have.property('endpoints');",
+              "    console.log('✅ Servidor funcionando correctamente');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "description": "Verifica que el servidor esté funcionando y muestra información de las rutas disponibles"
+      }
+    },
+    {
+      "name": "✅ 1. Crear Artículo - Datos Válidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Artículo creado correctamente', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    pm.expect(jsonData.articulo).to.have.property('_id');",
+              "    pm.expect(jsonData.articulo.titulo).to.not.be.empty;",
+              "    pm.expect(jsonData.articulo.contenido).to.not.be.empty;",
+              "    ",
+              "    // Guardar el ID para usar en otras pruebas",
+              "    if (jsonData.articulo._id) {",
+              "        pm.environment.set('article_id', jsonData.articulo._id);",
+              "        pm.globals.set('article_id', jsonData.articulo._id);",
+              "        console.log('✅ ID del artículo guardado:', jsonData.articulo._id);",
+              "    }",
+              "});",
+              "",
+              "pm.test('Estructura de respuesta correcta', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('status');",
+              "    pm.expect(jsonData).to.have.property('articulo');",
+              "    pm.expect(jsonData).to.have.property('mensaje');",
+              "    pm.expect(jsonData.articulo).to.have.property('fecha');",
+              "    pm.expect(jsonData.articulo).to.have.property('imgUrl');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"🎉 Mi primera publicación desde Postman\",\n  \"contenido\": \"Esta es mi primera publicación en el blog social. Estoy probando todas las funcionalidades del API REST. El sistema permite crear, leer, actualizar y eliminar publicaciones, además de subir imágenes. ¡Es increíble lo que se puede hacer con Node.js, Express y MongoDB!\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/crear",
+          "host": ["{{api_url}}"],
+          "path": ["crear"]
+        },
+        "description": "Crea un nuevo artículo con datos válidos"
+      }
+    },
+    {
+      "name": "❌ 2. Crear Artículo - Título Muy Corto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Validación de título corto', function () {",
+              "    pm.expect(pm.response.code).to.equal(400);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('error');",
+              "    console.log('✅ Validación funcionando: título muy corto');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Hi\",\n  \"contenido\": \"Este contenido es válido pero el título es muy corto.\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/crear",
+          "host": ["{{api_url}}"],
+          "path": ["crear"]
+        },
+        "description": "Prueba la validación con un título de menos de 5 caracteres"
+      }
+    },
+    {
+      "name": "❌ 3. Crear Artículo - Contenido Vacío",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Validación de contenido vacío', function () {",
+              "    pm.expect(pm.response.code).to.equal(400);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('error');",
+              "    console.log('✅ Validación funcionando: contenido vacío');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Título válido con más de 5 caracteres\",\n  \"contenido\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/crear",
+          "host": ["{{api_url}}"],
+          "path": ["crear"]
+        },
+        "description": "Prueba la validación con contenido vacío"
+      }
+    },
+    {
+      "name": "✅ 4. Crear Segundo Artículo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Segundo artículo creado', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    console.log('✅ Segundo artículo creado correctamente');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"🌟 Explorando las características del blog\",\n  \"contenido\": \"En esta segunda publicación quiero explorar todas las características de nuestro blog social. Podemos crear publicaciones con texto rico, interactuar con las publicaciones existentes, y pronto podremos subir imágenes. El diseño es muy similar a las redes sociales modernas, lo que hace que la experiencia sea familiar y agradable.\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/crear",
+          "host": ["{{api_url}}"],
+          "path": ["crear"]
+        },
+        "description": "Crea un segundo artículo para tener más datos en el feed"
+      }
+    },
+    {
+      "name": "📋 5. Listar Todos los Artículos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Lista de artículos obtenida', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    pm.expect(jsonData).to.have.property('consulta');",
+              "    pm.expect(jsonData.consulta).to.be.an('array');",
+              "    pm.expect(jsonData.contador).to.be.above(0);",
+              "    console.log('✅ Total de artículos:', jsonData.contador);",
+              "});",
+              "",
+              "pm.test('Artículos ordenados por fecha', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.consulta.length > 1) {",
+              "        const firstDate = new Date(jsonData.consulta[0].fecha);",
+              "        const secondDate = new Date(jsonData.consulta[1].fecha);",
+              "        pm.expect(firstDate.getTime()).to.be.at.least(secondDate.getTime());",
+              "        console.log('✅ Artículos ordenados correctamente por fecha');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/listar",
+          "host": ["{{api_url}}"],
+          "path": ["listar"]
+        },
+        "description": "Obtiene la lista completa de artículos ordenados por fecha"
+      }
+    },
+    {
+      "name": "🔍 6. Obtener Artículo por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Artículo encontrado por ID', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('Success');",
+              "    pm.expect(jsonData).to.have.property('articulo');",
+              "    pm.expect(jsonData.articulo).to.have.property('_id');",
+              "    console.log('✅ Artículo encontrado:', jsonData.articulo.titulo);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/articulo/{{article_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["articulo", "{{article_id}}"]
+        },
+        "description": "Obtiene un artículo específico usando su ID"
+      }
+    },
+    {
+      "name": "❌ 7. Buscar Artículo con ID Inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Error con ID inválido', function () {",
+              "    pm.expect(pm.response.code).to.equal(400);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('Error');",
+              "    console.log('✅ Manejo de error funcionando: ID inválido');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/articulo/123456789invalidid",
+          "host": ["{{api_url}}"],
+          "path": ["articulo", "123456789invalidid"]
+        },
+        "description": "Prueba el manejo de errores con un ID inválido"
+      }
+    },
+    {
+      "name": "✏️ 8. Actualizar Artículo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Artículo actualizado correctamente', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    pm.expect(jsonData.articulo.titulo).to.include('ACTUALIZADO');",
+              "    console.log('✅ Artículo actualizado:', jsonData.articulo.titulo);",
+              "});",
+              "",
+              "pm.test('Contenido actualizado', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.articulo.contenido).to.include('actualizado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"🔄 Mi primera publicación ACTUALIZADA desde Postman\",\n  \"contenido\": \"Este artículo ha sido actualizado para demostrar la funcionalidad de edición. Ahora incluye información adicional sobre las capacidades del sistema. La actualización mantiene el ID original pero modifica el contenido y título según las necesidades del usuario. ¡La funcionalidad de actualización está funcionando perfectamente!\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/actualizar/{{article_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["actualizar", "{{article_id}}"]
+        },
+        "description": "Actualiza un artículo existente"
+      }
+    },
+    {
+      "name": "❌ 9. Actualizar con Datos Inválidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Error al actualizar con datos inválidos', function () {",
+              "    pm.expect(pm.response.code).to.equal(400);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('error');",
+              "    console.log('✅ Validación en actualización funcionando');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"AB\",\n  \"contenido\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/actualizar/{{article_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["actualizar", "{{article_id}}"]
+        },
+        "description": "Prueba la validación en la actualización con datos inválidos"
+      }
+    },
+    {
+      "name": "📋 10. Verificar Lista Después de Actualizar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Lista actualizada correctamente', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    ",
+              "    // Buscar el artículo actualizado",
+              "    const updatedArticle = jsonData.consulta.find(art => ",
+              "        art.titulo.includes('ACTUALIZADA')",
+              "    );",
+              "    pm.expect(updatedArticle).to.not.be.undefined;",
+              "    console.log('✅ Cambios reflejados en la lista');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/listar",
+          "host": ["{{api_url}}"],
+          "path": ["listar"]
+        },
+        "description": "Verifica que los cambios se reflejen en la lista"
+      }
+    },
+    {
+      "name": "🗑️ 11. Borrar Artículo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Artículo eliminado correctamente', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('Success');",
+              "    pm.expect(jsonData).to.have.property('articulo');",
+              "    console.log('✅ Artículo eliminado:', jsonData.articulo.titulo);",
+              "});",
+              "",
+              "pm.test('Respuesta contiene artículo eliminado', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.articulo).to.have.property('_id');",
+              "    pm.expect(jsonData.articulo).to.have.property('titulo');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/borrar/{{article_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["borrar", "{{article_id}}"]
+        },
+        "description": "Elimina un artículo del blog"
+      }
+    },
+    {
+      "name": "❌ 12. Intentar Borrar Artículo Ya Eliminado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Error al borrar artículo inexistente', function () {",
+              "    pm.expect(pm.response.code).to.equal(500);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('error');",
+              "    console.log('✅ Manejo de error: artículo ya eliminado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/borrar/{{article_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["borrar", "{{article_id}}"]
+        },
+        "description": "Prueba el comportamiento al intentar eliminar un artículo ya eliminado"
+      }
+    },
+    {
+      "name": "📋 13. Verificar Lista Final",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Lista final correcta', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.equal('success');",
+              "    console.log('✅ Artículos restantes:', jsonData.contador);",
+              "    ",
+              "    // El artículo eliminado no debe aparecer",
+              "    const deletedArticle = jsonData.consulta.find(art => ",
+              "        art.titulo.includes('ACTUALIZADA')",
+              "    );",
+              "    pm.expect(deletedArticle).to.be.undefined;",
+              "    console.log('✅ Artículo eliminado no aparece en la lista');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/listar",
+          "host": ["{{api_url}}"],
+          "path": ["listar"]
+        },
+        "description": "Verifica el estado final de la lista después de todas las operaciones"
+      }
+    },
+    {
+      "name": "🧪 14. Rutas de Prueba - General",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Ruta de prueba general funciona', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('mensaje');",
+              "    console.log('✅ Ruta de prueba general funcionando');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/ruta-de-prueba",
+          "host": ["{{api_url}}"],
+          "path": ["ruta-de-prueba"]
+        },
+        "description": "Ruta de prueba del controlador"
+      }
+    },
+    {
+      "name": "🎓 15. Rutas de Prueba - Curso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Ruta de curso funciona', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    pm.expect(pm.response.text()).to.include('UMG');",
+              "    console.log('✅ Ruta de curso funcionando');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{api_url}}/curso",
+          "host": ["{{api_url}}"],
+          "path": ["curso"]
+        },
+        "description": "Ruta de prueba que muestra información del curso"
+      }
+    },
+    {
+      "name": "🌐 16. Endpoint Probando",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Endpoint probando funciona', function () {",
+              "    pm.expect(pm.response.code).to.equal(200);",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    pm.expect(jsonData[0]).to.have.property('curso');",
+              "    console.log('✅ Endpoint probando funcionando');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/probando",
+          "host": ["{{base_url}}"],
+          "path": ["probando"]
+        },
+        "description": "Endpoint de prueba con datos estáticos"
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Script que se ejecuta antes de cada request",
+          "console.log('🚀 Ejecutando:', pm.info.requestName);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "// Script que se ejecuta después de cada request",
+          "console.log('✅ Completado:', pm.info.requestName, '- Status:', pm.response.code);"
+        ]
+      }
+    }
+  ]
+}

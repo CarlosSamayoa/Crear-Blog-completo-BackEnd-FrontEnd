@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Blog Social - Publica tu Historia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .post-creator {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e1e8ed;
+        }
+        
+        .post-creator h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .textarea-field {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .image-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .image-upload input[type="file"] {
+            display: none;
+        }
+        
+        .image-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .image-upload-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .image-preview {
+            display: none;
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+        }
+
+        /* Estilos para múltiples imágenes */
+        #imagePreviewContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .preview-image-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .preview-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-single-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Estilos para galería de imágenes en posts */
+        .post-images-gallery {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .post-images-gallery.single {
+            grid-template-columns: 1fr;
+        }
+
+        .post-images-gallery.double {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .post-images-gallery.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .post-images-gallery.multiple {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .gallery-image:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        /* Container para cada imagen de la galería con overlay */
+        .gallery-image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .gallery-image-container .gallery-image {
+            border-radius: 0;
+        }
+
+        .gallery-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: white;
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .gallery-image-container:hover .gallery-image-overlay {
+            opacity: 1;
+        }
+
+        .gallery-image-overlay i {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        /* Modal para ver imágenes */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .modal-close:hover {
+            color: #ccc;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            font-size: 24px;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .modal-prev {
+            left: 20px;
+        }
+
+        .modal-next {
+            right: 20px;
+        }
+
+        .modal-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            margin-left: 10px;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .posts-feed {
+            margin-top: 30px;
+        }
+        
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feed-header h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #e1e8ed;
+            transition: all 0.3s ease;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .post-header {
+            padding: 20px;
+            border-bottom: 1px solid #f1f3f4;
+            background: #fafbfc;
+        }
+        
+        .post-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .post-content {
+            padding: 25px;
+        }
+        
+        .post-text {
+            color: #2c3e50;
+            font-size: 1.05em;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        
+        .post-image {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .post-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .post-image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .post-image-container:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        .image-overlay i {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .post-actions {
+            padding: 15px 25px;
+            border-top: 1px solid #f1f3f4;
+            background: #fafbfc;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .post-actions .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        
+        .edit-form {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .edit-form h4 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .edit-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .edit-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .current-image {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .current-image small {
+            color: #6c757d;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .loading i {
+            font-size: 2em;
+            margin-bottom: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #e74c3c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-message {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .warning-message {
+            background: #fff3e0;
+            color: #ef6c00;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state i {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .post-creator, .post-card {
+                margin-bottom: 20px;
+            }
+            
+            .feed-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .post-actions {
+                flex-direction: column;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-blog"></i> Blog Social</h1>
+            <p>Comparte tus ideas, experiencias y conecta con otros</p>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalPosts">0</div>
+                <div class="stat-label">Publicaciones</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="todayPosts">0</div>
+                <div class="stat-label">Hoy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalWords">0</div>
+                <div class="stat-label">Palabras</div>
+            </div>
+        </div>
+
+        <!-- Post Creator -->
+        <div class="post-creator">
+            <h2><i class="fas fa-pen-fancy"></i> ¿Qué está pasando?</h2>
+            <form id="postForm">
+                <div class="form-group">
+                    <label for="titulo"><i class="fas fa-heading"></i> Título de tu publicación</label>
+                    <input type="text" id="titulo" class="input-field" placeholder="¿De qué quieres hablar hoy?" maxlength="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contenido"><i class="fas fa-edit"></i> Cuéntanos más...</label>
+                    <textarea id="contenido" class="input-field textarea-field" placeholder="Comparte tu historia, ideas, experiencias... ¡Todo es bienvenido!"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-camera"></i> Agregar imágenes (opcional)</label>
+                    <div class="image-upload">
+                        <input type="file" id="imageFile" accept="image/*" multiple>
+                        <label for="imageFile" class="image-upload-btn">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Seleccionar imágenes
+                        </label>
+                        <div class="image-preview" id="imagePreview">
+                            <div id="imagePreviewContainer"></div>
+                            <button type="button" class="remove-image" onclick="removeImages()" style="display: none;">
+                                <i class="fas fa-times"></i>
+                                Limpiar todo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 25px;">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-paper-plane"></i> Publicar
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                        <i class="fas fa-eraser"></i> Limpiar
+                    </button>
+                </div>
+                
+                <div id="postResult"></div>
+            </form>
+        </div>
+
+        <!-- Posts Feed -->
+        <div class="posts-feed">
+            <div class="feed-header">
+                <h3><i class="fas fa-stream"></i> Feed de Publicaciones</h3>
+                <button class="btn" onclick="loadPosts()">
+                    <i class="fas fa-sync-alt"></i> Actualizar
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <div>Cargando publicaciones...</div>
+            </div>
+            
+            <div id="postsContainer">
+                <!-- Los posts se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver imagen completa -->
+    <div class="image-modal" id="imageModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeImageModal()">&times;</span>
+            <button class="modal-nav modal-prev" id="modalPrev" onclick="previousImage()" style="display: none;">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="modal-nav modal-next" id="modalNext" onclick="nextImage()" style="display: none;">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <img id="modalImage" style="width: 100%; border-radius: 10px;">
+            <div class="image-counter" id="imageCounter" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3901/api';
+        let currentEditingId = null;
+
+        // Cargar posts al iniciar
+        window.onload = function() {
+            loadPosts();
+            initMultipleImageHandling(); // Inicializar manejo de múltiples imágenes
+        };
+
+        // Manejar envío del formulario
+        document.getElementById('postForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const titulo = document.getElementById('titulo').value.trim();
+            const contenido = document.getElementById('contenido').value.trim();
+            const imageFiles = selectedFiles; // Usar las imágenes seleccionadas
+            
+            if (!titulo || !contenido) {
+                showMessage('Por favor, completa el título y el contenido.', 'error');
+                return;
+            }
+            
+            if (titulo.length < 5) {
+                showMessage('El título debe tener al menos 5 caracteres.', 'error');
+                return;
+            }
+
+            try {
+                showMessage('Creando publicación...', 'info');
+                
+                // Primero crear el artículo
+                const response = await fetch(`${API_BASE}/crear`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ titulo, contenido })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'success') {
+                    console.log('✅ Artículo creado exitosamente:', data);
+                    
+                    // Si hay imágenes, subirlas
+                    if (imageFiles && imageFiles.length > 0 && data.articulo._id) {
+                        console.log('📸 Subiendo imágenes...', { 
+                            filesCount: imageFiles.length,
+                            articleId: data.articulo._id 
+                        });
+                        
+                        showMessage(`Subiendo ${imageFiles.length} imagen(es)...`, 'info');
+                        
+                        const uploadResult = await uploadMultipleImages(data.articulo._id, imageFiles);
+                        if (uploadResult.success) {
+                            showMessage(`¡Publicación e ${imageFiles.length} imagen(es) creadas exitosamente! 🎉`, 'success');
+                        } else {
+                            showMessage('Publicación creada, pero falló la subida de imágenes. ' + uploadResult.error, 'warning');
+                        }
+                    } else {
+                        showMessage('¡Publicación creada exitosamente! 🎉', 'success');
+                    }
+                    
+                    clearForm();
+                    loadPosts();
+                } else {
+                    showMessage(data.mensaje || 'Error al crear la publicación', 'error');
+                }
+            } catch (error) {
+                console.error('Error en submit:', error);
+                showMessage('Error de conexión: ' + error.message, 'error');
+            }
+        });
+
+        // Cargar todas las publicaciones
+        async function loadPosts() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('postsContainer');
+            
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_BASE}/listar`);
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (response.ok && data.consulta && data.consulta.length > 0) {
+                    allPosts = data.consulta; // Guardar posts globalmente
+                    displayPosts(data.consulta);
+                    updateStats(data.consulta);
+                } else {
+                    allPosts = [];
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-edit"></i>
+                            <h3>No hay publicaciones aún</h3>
+                            <p>¡Sé el primero en compartir algo!</p>
+                        </div>
+                    `;
+                    updateStats([]);
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                allPosts = [];
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Error al cargar publicaciones: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Mostrar publicaciones
+        function displayPosts(posts) {
+            const container = document.getElementById('postsContainer');
+            
+            container.innerHTML = posts.map(post => {
+                console.log('Post imgUrl:', post.imgUrl); // Debug
+                console.log('Post imagenes:', post.imagenes); // Debug múltiples imágenes
+                
+                const hasRealImage = post.imgUrl && post.imgUrl !== 'default.png' && post.imgUrl !== 'default.svg';
+                const hasMultipleImages = post.imagenes && post.imagenes.length > 0;
+                
+                console.log('Has real image:', hasRealImage, 'Has multiple images:', hasMultipleImages, 'for post:', post.titulo);
+                
+                // Generar HTML para múltiples imágenes
+                let imagesHTML = '';
+                if (hasMultipleImages) {
+                    const imageCount = post.imagenes.length;
+                    let galleryClass = 'single';
+                    if (imageCount === 2) galleryClass = 'double';
+                    else if (imageCount === 3) galleryClass = 'triple';
+                    else if (imageCount > 3) galleryClass = 'multiple';
+                    
+                    imagesHTML = `
+                        <div class="post-images-gallery ${galleryClass}">
+                            ${post.imagenes.map((imagen, index) => `
+                                <div class="gallery-image-container">
+                                    <img src="http://localhost:3901/imagenes/articulos/${imagen.nombre}" 
+                                         alt="Imagen ${index + 1}" 
+                                         class="gallery-image" 
+                                         onclick="openImageGallery('${post._id}', ${index})"
+                                         onerror="this.style.display='none'">
+                                    <div class="gallery-image-overlay">
+                                        <i class="fas fa-expand-alt"></i>
+                                        <span>Ver galería</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (hasRealImage) {
+                    // Mostrar imagen única como antes
+                    imagesHTML = `
+                        <div class="post-image-container">
+                            <img src="http://localhost:3901/imagenes/articulos/${post.imgUrl}" 
+                                 alt="Imagen del post" 
+                                 class="post-image" 
+                                 onclick="openImageModal('http://localhost:3901/imagenes/articulos/${post.imgUrl}')" 
+                                 onerror="this.style.display='none'">
+                            <div class="image-overlay">
+                                <i class="fas fa-expand-alt"></i>
+                                <span>Click para ver en grande</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                return `
+                <div class="post-card" data-id="${post._id}">
+                    <div class="post-header">
+                        <div class="post-title">${escapeHtml(post.titulo)}</div>
+                        <div class="post-meta">
+                            <span><i class="fas fa-calendar-alt"></i> ${formatDate(post.fecha)}</span>
+                            <span><i class="fas fa-clock"></i> ${getTimeAgo(post.fecha)}</span>
+                            <span><i class="fas fa-font"></i> ${post.contenido.length} caracteres</span>
+                            ${hasMultipleImages ? `<span><i class="fas fa-images"></i> ${post.imagenes.length} imágenes</span>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="post-content">
+                        <div class="post-text">${formatContent(post.contenido)}</div>
+                        ${imagesHTML}
+                    </div>
+                    
+                    <div class="post-actions">
+                        <button class="btn" onclick="startEdit('${post._id}', '${escapeHtml(post.titulo)}', '${escapeHtml(post.contenido)}')">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn btn-danger" onclick="deletePost('${post._id}')">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                        <button class="btn btn-secondary" onclick="sharePost('${post._id}')">
+                            <i class="fas fa-share"></i> Compartir
+                        </button>
+                    </div>
+                    
+                    <div class="edit-form" id="edit-${post._id}">
+                        <h4><i class="fas fa-edit"></i> Editar Publicación</h4>
+                        <div class="form-group">
+                            <label>Título:</label>
+                            <input type="text" id="edit-titulo-${post._id}" class="input-field" value="${escapeHtml(post.titulo)}">
+                        </div>
+                        <div class="form-group">
+                            <label>Contenido:</label>
+                            <textarea id="edit-contenido-${post._id}" class="input-field textarea-field">${escapeHtml(post.contenido)}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-camera"></i> Gestión de Imágenes:</label>
+                            
+                            ${hasMultipleImages ? 
+                                `<div class="current-images" id="current-images-${post._id}">
+                                    <small><strong>Imágenes actuales (${post.imagenes.length}):</strong></small>
+                                    <div class="current-images-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 10px 0;">
+                                        ${post.imagenes.map(imagen => `
+                                            <div class="current-image-item" style="position: relative; border: 2px solid #ddd; border-radius: 8px; overflow: hidden;">
+                                                <img src="http://localhost:3901/imagenes/articulos/${imagen.nombre}" 
+                                                     alt="Imagen actual" 
+                                                     style="width: 100%; height: 80px; object-fit: cover;">
+                                                <button type="button" 
+                                                        class="delete-current-image" 
+                                                        onclick="deleteCurrentImage('${post._id}', '${imagen.nombre}')"
+                                                        style="position: absolute; top: 2px; right: 2px; background: rgba(231,76,60,0.9); color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                                <div style="padding: 5px; font-size: 10px; text-align: center; background: rgba(0,0,0,0.7); color: white;">
+                                                    ${imagen.nombre.substring(0, 15)}...
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>`
+                                : hasRealImage ? 
+                                    `<div class="current-image" id="current-single-image-${post._id}">
+                                        <small><strong>Imagen actual:</strong></small>
+                                        <div style="position: relative; display: inline-block; margin: 10px 0;">
+                                            <img src="http://localhost:3901/imagenes/articulos/${post.imgUrl}" 
+                                                 alt="Imagen actual" 
+                                                 style="max-width: 150px; border-radius: 8px; border: 2px solid #ddd;">
+                                            <button type="button" 
+                                                    class="delete-current-image" 
+                                                    onclick="deleteSingleImage('${post._id}')"
+                                                    style="position: absolute; top: 5px; right: 5px; background: rgba(231,76,60,0.9); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 14px;">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>`
+                                    : '<small style="color: #666;">Sin imágenes actuales</small>'
+                            }
+                            
+                            <div class="image-upload" style="margin-top: 15px;">
+                                <input type="file" id="edit-imageFile-${post._id}" accept="image/*" multiple>
+                                <label for="edit-imageFile-${post._id}" class="image-upload-btn">
+                                    <i class="fas fa-upload"></i>
+                                    Agregar nuevas imágenes
+                                </label>
+                                <div class="image-preview" id="edit-imagePreview-${post._id}" style="display: none;">
+                                    <div id="edit-imagePreviewContainer-${post._id}"></div>
+                                    <button type="button" class="remove-image" onclick="removeEditImages('${post._id}')">
+                                        <i class="fas fa-times"></i>
+                                        Limpiar selección
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn" onclick="saveEdit('${post._id}')">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                            <button class="btn btn-secondary" onclick="cancelEdit('${post._id}')">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Funciones auxiliares
+        function showMessage(message, type) {
+            const result = document.getElementById('postResult');
+            const iconMap = {
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-exclamation-triangle',
+                'info': 'fas fa-info-circle',
+                'warning': 'fas fa-exclamation-circle'
+            };
+            
+            const icon = iconMap[type] || 'fas fa-info-circle';
+            const className = type === 'error' ? 'error-message' : 
+                            type === 'warning' ? 'warning-message' : 
+                            type === 'info' ? 'info-message' : 'success-message';
+            
+            result.innerHTML = `<div class="${className}"><i class="${icon}"></i> ${message}</div>`;
+            
+            // Auto-hide después de 5 segundos, excepto errores que duran 7 segundos
+            const hideTime = type === 'error' ? 7000 : 5000;
+            setTimeout(() => {
+                if (result.innerHTML.includes(message)) {
+                    result.innerHTML = '';
+                }
+            }, hideTime);
+        }
+
+        function clearForm() {
+            document.getElementById('titulo').value = '';
+            document.getElementById('contenido').value = '';
+            removeImages();
+        }
+
+        function removeImages() {
+            selectedFiles = [];
+            document.getElementById('imageFile').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.querySelector('.remove-image').style.display = 'none';
+            document.getElementById('imagePreviewContainer').innerHTML = '';
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function getTimeAgo(dateString) {
+            const now = new Date();
+            const postDate = new Date(dateString);
+            const diffInHours = (now - postDate) / (1000 * 60 * 60);
+            
+            if (diffInHours < 1) return 'Hace unos minutos';
+            if (diffInHours < 24) return `Hace ${Math.floor(diffInHours)} horas`;
+            return `Hace ${Math.floor(diffInHours / 24)} días`;
+        }
+
+        function formatContent(content) {
+            return content.replace(/\n/g, '<br>');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStats(posts) {
+            document.getElementById('totalPosts').textContent = posts.length;
+            
+            const today = new Date().toDateString();
+            const todayPosts = posts.filter(post => 
+                new Date(post.fecha).toDateString() === today
+            ).length;
+            document.getElementById('todayPosts').textContent = todayPosts;
+            
+            const totalWords = posts.reduce((total, post) => 
+                total + post.contenido.split(' ').length, 0
+            );
+            document.getElementById('totalWords').textContent = totalWords;
+        }
+
+        // Funciones de edición actualizadas para múltiples imágenes
+        let editSelectedFiles = {}; // Objeto para guardar archivos seleccionados por artículo
+
+        function startEdit(id, titulo, contenido) {
+            document.getElementById(`edit-${id}`).style.display = 'block';
+            editSelectedFiles[id] = []; // Inicializar array de archivos para este artículo
+            
+            // Configurar preview de múltiples imágenes para edición
+            const editImageInput = document.getElementById(`edit-imageFile-${id}`);
+            if (editImageInput) {
+                editImageInput.addEventListener('change', function(e) {
+                    const files = Array.from(e.target.files);
+                    editSelectedFiles[id] = files;
+                    showEditImagePreviews(id, files);
+                });
+            }
+        }
+
+        function showEditImagePreviews(id, files) {
+            const imagePreviewContainer = document.getElementById(`edit-imagePreviewContainer-${id}`);
+            const imagePreview = document.getElementById(`edit-imagePreview-${id}`);
+            
+            if (!imagePreviewContainer || !imagePreview) return;
+            
+            imagePreviewContainer.innerHTML = '';
+            
+            if (files.length > 0) {
+                imagePreview.style.display = 'block';
+                
+                files.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imageContainer = document.createElement('div');
+                        imageContainer.className = 'preview-image-item';
+                        imageContainer.innerHTML = `
+                            <img src="${e.target.result}" alt="Vista previa ${index + 1}">
+                            <button type="button" class="remove-single-image" onclick="removeEditSingleImage('${id}', ${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        imagePreviewContainer.appendChild(imageContainer);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                imagePreview.style.display = 'none';
+            }
+        }
+
+        function removeEditSingleImage(id, index) {
+            if (editSelectedFiles[id]) {
+                editSelectedFiles[id].splice(index, 1);
+                
+                // Actualizar el input file
+                const editImageInput = document.getElementById(`edit-imageFile-${id}`);
+                const dt = new DataTransfer();
+                editSelectedFiles[id].forEach(file => dt.items.add(file));
+                editImageInput.files = dt.files;
+                
+                showEditImagePreviews(id, editSelectedFiles[id]);
+            }
+        }
+
+        function removeEditImages(id) {
+            editSelectedFiles[id] = [];
+            document.getElementById(`edit-imageFile-${id}`).value = '';
+            document.getElementById(`edit-imagePreview-${id}`).style.display = 'none';
+            document.getElementById(`edit-imagePreviewContainer-${id}`).innerHTML = '';
+        }
+
+        function cancelEdit(id) {
+            document.getElementById(`edit-${id}`).style.display = 'none';
+            removeEditImages(id);
+            delete editSelectedFiles[id]; // Limpiar archivos seleccionados
+        }
+
+        // Función para eliminar imagen actual del servidor
+        async function deleteCurrentImage(postId, imagenNombre) {
+            if (!confirm('¿Estás seguro de que quieres eliminar esta imagen?')) {
+                return;
+            }
+
+            try {
+                console.log('Eliminando imagen:', { postId, imagenNombre });
+                
+                // Codificar el nombre del archivo para manejar caracteres especiales
+                const encodedImagenNombre = encodeURIComponent(imagenNombre);
+                const url = `${API_BASE}/eliminar-imagen/${postId}/${encodedImagenNombre}`;
+                
+                console.log('URL de eliminación:', url);
+                
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                // Verificar si la respuesta es JSON válida
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    // Si no es JSON, obtener el texto para debug
+                    const text = await response.text();
+                    console.error('Respuesta no es JSON:', text);
+                    throw new Error(`El servidor devolvió ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (response.ok && data.status === 'success') {
+                    showMessage('Imagen eliminada correctamente', 'success');
+                    // Recargar posts para actualizar la vista
+                    loadPosts();
+                } else {
+                    showMessage(data.mensaje || 'Error al eliminar la imagen', 'error');
+                }
+            } catch (error) {
+                console.error('Error al eliminar imagen:', error);
+                showMessage('Error al eliminar la imagen: ' + error.message, 'error');
+            }
+        }
+
+        // Función para eliminar imagen única (legacy)
+        async function deleteSingleImage(postId) {
+            // Buscar el post para obtener el nombre de la imagen
+            const post = allPosts.find(p => p._id === postId);
+            if (post && post.imgUrl) {
+                await deleteCurrentImage(postId, post.imgUrl);
+            }
+        }
+
+        async function saveEdit(id) {
+            const titulo = document.getElementById(`edit-titulo-${id}`).value.trim();
+            const contenido = document.getElementById(`edit-contenido-${id}`).value.trim();
+            const newImageFiles = editSelectedFiles[id] || []; // Usar las nuevas imágenes seleccionadas
+            
+            if (!titulo || !contenido) {
+                showMessage('Por favor, completa todos los campos.', 'error');
+                return;
+            }
+            
+            if (titulo.length < 5) {
+                showMessage('El título debe tener al menos 5 caracteres.', 'error');
+                return;
+            }
+
+            try {
+                showMessage('Actualizando publicación...', 'info');
+                
+                // Actualizar texto
+                const response = await fetch(`${API_BASE}/actualizar/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ titulo, contenido })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Si hay nuevas imágenes, subirlas
+                    if (newImageFiles.length > 0) {
+                        showMessage(`Subiendo ${newImageFiles.length} nueva(s) imagen(es)...`, 'info');
+                        const uploadResult = await uploadMultipleImages(id, newImageFiles);
+                        if (uploadResult.success) {
+                            showMessage(`¡Publicación e ${newImageFiles.length} imagen(es) actualizadas exitosamente! ✨`, 'success');
+                        } else {
+                            showMessage('Publicación actualizada, pero falló la subida de algunas imágenes. ' + uploadResult.error, 'warning');
+                        }
+                    } else {
+                        showMessage('¡Publicación actualizada exitosamente! ✨', 'success');
+                    }
+                    
+                    cancelEdit(id);
+                    loadPosts();
+                } else {
+                    showMessage(data.mensaje || 'Error al actualizar', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión: ' + error.message, 'error');
+            }
+        }
+
+        // Eliminar publicación
+        async function deletePost(id) {
+            // Obtener información del post para confirmación
+            const postCard = document.querySelector(`[data-id="${id}"]`);
+            const postTitle = postCard ? postCard.querySelector('.post-title').textContent : 'esta publicación';
+            
+            if (!confirm(`¿Estás seguro de que quieres eliminar "${postTitle}"?\n\nEsta acción no se puede deshacer.`)) {
+                return;
+            }
+
+            try {
+                showMessage('Eliminando publicación...', 'info');
+                
+                const response = await fetch(`${API_BASE}/borrar/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('¡Publicación eliminada correctamente! 🗑️', 'success');
+                    
+                    // Animación de eliminación
+                    if (postCard) {
+                        postCard.style.transition = 'all 0.5s ease';
+                        postCard.style.transform = 'translateX(-100%)';
+                        postCard.style.opacity = '0';
+                        
+                        setTimeout(() => {
+                            loadPosts();
+                        }, 500);
+                    } else {
+                        loadPosts();
+                    }
+                } else {
+                    showMessage(data.mensaje || 'Error al eliminar', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión: ' + error.message, 'error');
+            }
+        }
+
+        // Compartir publicación
+        function sharePost(id) {
+            const postCard = document.querySelector(`[data-id="${id}"]`);
+            const postTitle = postCard ? postCard.querySelector('.post-title').textContent : 'Publicación del Blog';
+            const url = `${window.location.origin}/#post-${id}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: postTitle,
+                    text: 'Te comparto esta publicación del blog',
+                    url: url
+                }).catch(err => {
+                    // Fallback si falla el share nativo
+                    copyToClipboard(url, postTitle);
+                });
+            } else {
+                copyToClipboard(url, postTitle);
+            }
+        }
+        
+        // Función auxiliar para copiar al portapapeles
+        function copyToClipboard(url, title) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    showMessage(`¡Enlace de "${title}" copiado al portapapeles! 📋`, 'success');
+                }).catch(() => {
+                    fallbackCopyToClipboard(url, title);
+                });
+            } else {
+                fallbackCopyToClipboard(url, title);
+            }
+        }
+        
+        // Fallback para navegadores que no soportan clipboard API
+        function fallbackCopyToClipboard(url, title) {
+            const textArea = document.createElement('textarea');
+            textArea.value = url;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showMessage(`¡Enlace de "${title}" copiado al portapapeles! 📋`, 'success');
+            } catch (err) {
+                showMessage('No se pudo copiar el enlace', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Manejo de imágenes múltiples
+        let selectedFiles = [];
+
+        // Inicializar el manejo de imágenes múltiples cuando se carga la página
+        function initMultipleImageHandling() {
+            const imageFile = document.getElementById('imageFile');
+            const imagePreview = document.getElementById('imagePreview');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const removeButton = imagePreview.querySelector('.remove-image');
+
+            imageFile.addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                selectedFiles = files;
+                showImagePreviews(files);
+            });
+        }
+
+        function showImagePreviews(files) {
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const removeButton = imagePreview.querySelector('.remove-image');
+            
+            imagePreviewContainer.innerHTML = '';
+            
+            if (files.length > 0) {
+                imagePreview.style.display = 'block';
+                removeButton.style.display = 'block';
+                
+                files.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imageContainer = document.createElement('div');
+                        imageContainer.className = 'preview-image-item';
+                        imageContainer.innerHTML = `
+                            <img src="${e.target.result}" alt="Vista previa ${index + 1}">
+                            <button type="button" class="remove-single-image" onclick="removeSingleImage(${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        imagePreviewContainer.appendChild(imageContainer);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                imagePreview.style.display = 'none';
+                removeButton.style.display = 'none';
+            }
+        }
+
+        function removeSingleImage(index) {
+            selectedFiles.splice(index, 1);
+            
+            // Actualizar el input file
+            const imageFile = document.getElementById('imageFile');
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            imageFile.files = dt.files;
+            
+            showImagePreviews(selectedFiles);
+        }
+
+        // Subir múltiples imágenes
+        async function uploadMultipleImages(articleId, files) {
+            console.log('uploadMultipleImages llamada con:', { articleId, filesCount: files.length });
+            
+            const formData = new FormData();
+            files.forEach((file, index) => {
+                formData.append('imagenes', file);
+            });
+
+            try {
+                console.log('Enviando petición a:', `${API_BASE}/subir-imagenes/${articleId}`);
+                const response = await fetch(`${API_BASE}/subir-imagenes/${articleId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('Respuesta del servidor:', data);
+                
+                if (response.ok && data.status === 'success') {
+                    console.log('✅ Imágenes subidas exitosamente:', data.archivos);
+                    return { success: true, data: data };
+                } else {
+                    console.error('❌ Error del servidor:', data);
+                    return { success: false, error: data.mensaje || 'Error desconocido' };
+                }
+            } catch (error) {
+                console.error('❌ Error en uploadMultipleImages:', error);
+                return { success: false, error: error.message };
+            }
+        }
+        async function uploadImage(articleId, file) {
+            console.log('uploadImage llamada con:', { articleId, fileName: file.name, fileSize: file.size });
+            
+            const formData = new FormData();
+            formData.append('file0', file);
+
+            try {
+                console.log('Enviando petición a:', `${API_BASE}/subir-imagen/${articleId}`);
+                const response = await fetch(`${API_BASE}/subir-imagen/${articleId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('Respuesta del servidor:', data);
+                
+                if (response.ok && data.status === 'success') {
+                    console.log('✅ Imagen subida exitosamente:', data.archivo);
+                    return { success: true, data: data };
+                } else {
+                    console.error('❌ Error del servidor:', data);
+                    return { success: false, error: data.mensaje || 'Error desconocido' };
+                }
+            } catch (error) {
+                console.error('❌ Error en uploadImage:', error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        // Variables globales para el modal de galería
+        let currentGallery = null;
+        let currentImageIndex = 0;
+        let allPosts = []; // Para almacenar todos los posts
+
+        // Función para abrir galería de imágenes de un post
+        function openImageGallery(postId, imageIndex = 0) {
+            const post = allPosts.find(p => p._id === postId);
+            if (!post || !post.imagenes || post.imagenes.length === 0) return;
+            
+            currentGallery = post.imagenes;
+            currentImageIndex = imageIndex;
+            
+            showImageInModal();
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+
+        // Mostrar imagen actual en el modal
+        function showImageInModal() {
+            if (!currentGallery || currentGallery.length === 0) return;
+            
+            const modalImage = document.getElementById('modalImage');
+            const imageCounter = document.getElementById('imageCounter');
+            const prevBtn = document.getElementById('modalPrev');
+            const nextBtn = document.getElementById('modalNext');
+            
+            // Mostrar imagen actual
+            modalImage.src = `http://localhost:3901/imagenes/articulos/${currentGallery[currentImageIndex].nombre}`;
+            
+            // Actualizar contador
+            if (imageCounter) {
+                imageCounter.textContent = `${currentImageIndex + 1} / ${currentGallery.length}`;
+            }
+            
+            // Mostrar/ocultar botones de navegación
+            if (prevBtn) prevBtn.style.display = currentGallery.length > 1 ? 'block' : 'none';
+            if (nextBtn) nextBtn.style.display = currentGallery.length > 1 ? 'block' : 'none';
+        }
+
+        // Navegar a imagen anterior
+        function previousImage() {
+            if (!currentGallery || currentGallery.length === 0) return;
+            currentImageIndex = (currentImageIndex - 1 + currentGallery.length) % currentGallery.length;
+            showImageInModal();
+        }
+
+        // Navegar a imagen siguiente
+        function nextImage() {
+            if (!currentGallery || currentGallery.length === 0) return;
+            currentImageIndex = (currentImageIndex + 1) % currentGallery.length;
+            showImageInModal();
+        }
+
+        // Modal de imagen (para imagen única)
+        function openImageModal(src) {
+            currentGallery = [{ nombre: src.split('/').pop() }];
+            currentImageIndex = 0;
+            
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').style.display = 'flex';
+            
+            // Ocultar controles de navegación para imagen única
+            document.getElementById('modalPrev').style.display = 'none';
+            document.getElementById('modalNext').style.display = 'none';
+            document.getElementById('imageCounter').style.display = 'none';
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').style.display = 'none';
+            currentGallery = null;
+            currentImageIndex = 0;
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeImageModal();
+            }
+        });
+
+        // Navegación con teclado
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('imageModal').style.display === 'flex') {
+                if (e.key === 'Escape') {
+                    closeImageModal();
+                } else if (e.key === 'ArrowLeft') {
+                    previousImage();
+                } else if (e.key === 'ArrowRight') {
+                    nextImage();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
